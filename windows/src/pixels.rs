@@ -100,11 +100,8 @@ pub fn resize_bilinear(src: &[u8], sw: usize, sh: usize, dst: &mut [u8], dw: usi
 
 /// Fills `dst` with an opaque colour.
 pub fn fill_solid(dst: &mut [u8], (r, g, b): (u8, u8, u8)) {
-    for px in dst.chunks_exact_mut(4) {
-        px[0] = b;
-        px[1] = g;
-        px[2] = r;
-        px[3] = 255;
+    for px in dst.as_chunks_mut::<4>().0 {
+        *px = [b, g, r, 255];
     }
 }
 
@@ -164,7 +161,7 @@ mod tests {
     fn resize_identity_and_gradient() {
         let (w, h) = (4, 3);
         let mut src = vec![0u8; w * h * 4];
-        for (i, p) in src.chunks_exact_mut(4).enumerate() {
+        for (i, p) in src.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             p.copy_from_slice(&[i as u8 * 10, 0, 0, 255]);
         }
         let mut dst = vec![0u8; w * h * 4];
