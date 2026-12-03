@@ -11,6 +11,9 @@ Dorso monitors your posture in real-time using either your Mac's camera or AirPo
 
 **Join our Discord** to share feedback, get help, suggest features, and connect with other Dorso users!
 
+> **Windows:** this fork includes an unofficial Windows port written in Rust, in [`windows/`](windows/). It uses your
+> webcam and a tray/taskbar app instead of the menu bar. See [windows/README.md](windows/README.md) to download or build it.
+
 <p align="center">
   <video src="https://github.com/user-attachments/assets/de02c78b-c6c4-4ddc-9650-320e7267921a" width="640" autoplay loop muted playsinline>
     Dorso demo: slouching triggers screen blur, good posture keeps it clear
