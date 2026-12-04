@@ -1,250 +1,120 @@
-# [Dorso](https://dorso.app/)
+# Dorso for Windows
 
-**A macOS app that blurs your screen when you slouch.**
+**Blurs your screen when you slouch.** An unofficial Windows port of [Dorso](https://github.com/tldev/dorso).
 
-Dorso monitors your posture in real-time using either your Mac's camera or AirPods motion sensors. When it detects that you're slouching, it progressively blurs your screen to remind you to sit up straight. Maintain good posture, and the blur clears instantly.
+Dorso for Windows watches your posture through your webcam. When you start slouching or leaning into the screen, it
+gradually blurs your display until you sit back up. Sit well and the blur clears straight away.
 
-[![Download on the App Store](https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us?releaseDate=1769990400)](https://apps.apple.com/us/app/posturr-posture-monitor/id6758276540?mt=12)
+[![Download](https://img.shields.io/github/v/release/TonyAttalla/dorso-windows?include_prereleases&style=for-the-badge&logo=windows&label=Download&color=0078D4)](https://github.com/TonyAttalla/dorso-windows/releases)
+[![Windows build](https://img.shields.io/github/actions/workflow/status/TonyAttalla/dorso-windows/windows.yml?branch=main&style=for-the-badge&label=build)](https://github.com/TonyAttalla/dorso-windows/actions/workflows/windows.yml)
 
-[![Download Latest Release](https://img.shields.io/github/v/release/tldev/dorso?style=for-the-badge&logo=apple&label=Download&color=007AFF)](https://github.com/tldev/dorso/releases/latest)
-[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/6Ufy2SnXDW)
-
-**Join our Discord** to share feedback, get help, suggest features, and connect with other Dorso users!
-
-> **Windows:** this fork includes an unofficial Windows port written in Rust, in [`windows/`](windows/). It uses your
-> webcam and a tray/taskbar app instead of the menu bar. See [windows/README.md](windows/README.md) to download or build it.
-
-<p align="center">
-  <video src="https://github.com/user-attachments/assets/de02c78b-c6c4-4ddc-9650-320e7267921a" width="640" autoplay loop muted playsinline>
-    Dorso demo: slouching triggers screen blur, good posture keeps it clear
-  </video>
-</p>
-
-## Screenshots
-
-<p align="center">
-  <img src="assets/dorso_onboarding.png" width="320" alt="Onboarding - Choose Tracking Method">
-  <img src="assets/dorso_settings.png" width="400" alt="Settings">
-</p>
-
-<p align="center">
-  <img src="assets/dorso_menubar.png" width="280" alt="Menu Bar">
-  <img src="assets/dorso_analytics.png" width="400" alt="Analytics Dashboard">
-</p>
+> This is a community port and is **not affiliated with the original Dorso app or its authors**.
+> On a Mac? Get the original from [dorso.app](https://dorso.app/) or the
+> [Mac App Store](https://apps.apple.com/us/app/posturr-posture-monitor/id6758276540?mt=12).
 
 ## Features
 
-- **Two tracking methods** - Use your camera (Vision framework) or AirPods motion sensors
-- **AirPods motion tracking** - Track posture without camera using AirPods Pro, Max, or 3rd gen+ (macOS 14+)
-- **Progressive screen blur** - Gentle visual reminder that intensifies with worse posture
-- **Menu bar controls** - Easy access to settings, calibration, and status from the menu bar
-- **Multi-display support** - Works across all connected monitors
-- **Privacy-focused** - All processing happens locally on your Mac
-- **Lightweight** - Runs as a background app with minimal resource usage
-- **Optional Dock visibility** - Show in Dock and Cmd+Tab app switcher when preferred
-- **No account required** - No signup, no cloud, no tracking
+- **Webcam posture tracking** using the face detection built into Windows. No ML models or extra downloads.
+- **Progressive warnings** that get stronger the more you slouch: full-screen **blur**, a coloured edge **glow**, a
+  **solid colour**, or none.
+- **Works on every monitor** and never blocks your clicks.
+- **Calibrated to you.** Sit up straight and look at each corner of your screens once, and Dorso learns your good posture.
+- **Catches leaning in**, not just slumping down, by noticing when your face gets closer to the screen.
+- **Tray icon and taskbar button** that turn green or orange with your posture, plus a small status window.
+- **Adjustable:** intensity, dead zone (how much movement is allowed), warning delay and detection speed.
+- **Blur when away** (optional) for when you step away from your desk.
+- **Pauses itself** when your PC is locked or asleep, and optionally on battery or when only your laptop screen is in use.
+- **Start with Windows**, and a **Ctrl+Alt+P** hotkey to turn it on or off.
+- **Private:** runs entirely on your PC with no network access at all.
 
-## Installation
+## Install
 
-### Homebrew (Recommended)
+1. Download **`dorso.exe`** (or the zip) from the [latest release](https://github.com/TonyAttalla/dorso-windows/releases).
+2. Run it. It isn't code-signed yet, so Windows may say *"Windows protected your PC"*. Click **More info → Run anyway**.
+3. Make sure desktop apps can use your camera:
+   **Settings → Privacy & security → Camera → Let desktop apps access your camera**.
+4. Follow the calibration. Nothing needs installing, and settings are kept in `%APPDATA%\Dorso`.
 
-```bash
-brew install dorso
-```
+**Requirements:** Windows 10 version 2004 or later, or Windows 11 (64-bit), and a webcam.
 
-### Manual Download
+## Using it
 
-1. Download the latest `Dorso-vX.X.X.dmg` or `.zip` from the [Releases](../../releases) page
-2. Open the DMG and drag `Dorso.app` to your Applications folder
-3. Launch normally - no Gatekeeper warnings (app is signed and notarized)
+**Calibration** runs the first time you open Dorso. Sit up straight, the way you want to sit while working, and look at
+the ring in each corner of each screen, pressing **Space** (or clicking) at each one. You can recalibrate any time.
 
-### Permissions
+**The taskbar button** shows that Dorso is running, and its icon shows your posture:
+green is good, orange is slouching, grey is away, paused or off. Click it to open a status window with **Turn off**,
+**Recalibrate** and **Settings** buttons. Closing that window keeps Dorso running. To quit, use **Settings → Quit**.
 
-**Camera Mode:** Requires camera access. When you first launch the app, macOS will ask for permission.
+**The tray icon** (click `^` near the clock if it's hidden) opens the same settings menu:
 
-**AirPods Mode:** Requires Motion & Fitness Activity permission (macOS 14+). This allows the app to read head motion data from your AirPods.
+| Setting | What it does |
+| --- | --- |
+| Warning style | Blur, Glow, Solid colour or None |
+| Intensity | Gentle → Aggressive: how quickly the warning builds once you slouch |
+| Dead zone | Strict → Loose: how far you can move before anything happens |
+| Warning delay | How long you can slouch before the warning starts |
+| Detection speed | 10, 4 or 2 checks a second (lower saves battery) |
+| Camera | Which webcam to use |
+| Blur when away | Blur the screen when nobody is in front of the camera |
+| Pause on battery / Pause on the go | Stop watching when unplugged, or when only the laptop screen is on |
+| Start with Windows / Show in taskbar | Launch at sign-in; keep the taskbar button |
+| Preview warning | Shows the current warning style for 3 seconds |
+| Open settings file | Edit every option in Notepad. Changes apply when you save |
 
-If you accidentally denied permission, you can grant it later in **System Settings** > **Privacy & Security** > **Camera** or **Motion & Fitness Activity**.
+### Tips for best results
 
-## Usage
-
-Once launched, Dorso appears in your menu bar with a person icon. The app continuously monitors your posture and applies screen blur when slouching is detected.
-
-### Menu Bar Controls
-
-Click the menu bar icon to access:
-
-- **Status** - Shows current state (Monitoring, Slouching, Good Posture, etc.)
-- **Enabled** - Toggle posture monitoring on/off
-- **Recalibrate** - Reset your baseline posture (sit up straight, then click)
-- **Settings** - Open the settings window to configure all options
-- **Quit** - Exit the application
-
-### Settings Window
-
-The Settings window (accessible from the menu bar) provides:
-
-- **Sensitivity** - Adjust how sensitive the slouch detection is (5 levels from Low to Very High)
-- **Dead Zone** - Set the tolerance before blur kicks in (5 levels from None to Very Large)
-- **Blur when away** - Blur screen when you step away from camera
-- **Show in dock** - Show app in Dock and Cmd+Tab app switcher
-- **Pause on the go** - Auto-pause when laptop display becomes the only screen
-- **Compatibility mode** - Use public macOS APIs for blur (try this if blur doesn't appear)
-
-### Tips for Best Results
-
-- Position your camera at eye level when possible
-- Ensure adequate lighting on your face
-- Sit at a consistent distance from your screen
-- The app works best when your shoulders are visible
-
-## How It Works
-
-Dorso offers two tracking methods:
-
-### Camera Mode
-Uses Apple's Vision framework to detect body pose landmarks:
-- **Body Pose Detection**: Tracks nose and head position
-- **Face Detection Fallback**: When full body isn't visible, tracks face position
-- **Posture Analysis**: Measures vertical head position against your calibrated baseline
-
-### AirPods Mode
-Uses motion sensors in compatible AirPods (Pro, Max, 3rd gen+):
-- **Head Tilt Detection**: Tracks pitch angle of your head
-- **No Camera Required**: Works without any camera access
-- **Automatic Pause**: Pauses when AirPods are removed from ears
-
-The screen blur uses macOS's private CoreGraphics API by default for efficient, system-level blur. If the blur doesn't appear on your system, enable **Compatibility Mode** from settings to use `NSVisualEffectView` instead.
-
-## Building from Source
-
-### Requirements
-
-- macOS 13.0 (Ventura) or later
-- Xcode Command Line Tools (`xcode-select --install`)
-
-### Build
-
-```bash
-git clone https://github.com/tldev/dorso.git
-cd dorso
-./build.sh
-```
-
-The built app will be in `build/Dorso.app`.
-
-### Build Options
-
-```bash
-# Standard build
-./build.sh
-
-# Build with release archive (.zip)
-./build.sh --release
-```
-
-### Manual Build
-
-```bash
-swiftc -O \
-    -framework AppKit \
-    -framework AVFoundation \
-    -framework Vision \
-    -framework CoreImage \
-    -o Dorso \
-    Sources/*.swift
-```
-
-## Known Limitations
-
-- **Camera mode**: Requires a working camera with adequate lighting and clear view of upper body/face
-- **AirPods mode**: Requires macOS 14.0+ and compatible AirPods (Pro, Max, or 3rd generation+)
-
-## Command Interface
-
-Dorso exposes a file-based command interface for external control:
-
-| Command | Description |
-|---------|-------------|
-| `capture` | Take a photo and analyze pose |
-| `blur <0-64>` | Set blur level manually |
-| `quit` | Exit the application |
-
-Write commands to `/tmp/dorso-command`. Responses appear in `/tmp/dorso-response`.
-
-## System Requirements
-
-- macOS 13.0 (Ventura) or later
-- Camera (built-in or external)
-- Approximately 10MB disk space
+- Put the camera roughly at eye level, facing you, with your face well lit (avoid a bright window behind you).
+- Calibrate in the posture you actually want to keep, not an exaggerated one.
+- If it warns too eagerly, loosen the **Dead zone** or lower the **Intensity**. If it misses slouches, do the reverse.
+- If you switch cameras or move your desk setup, recalibrate.
 
 ## Privacy
 
-Dorso processes all video data locally on your Mac. No images or data are ever sent to external servers. The camera feed is used solely for posture detection and is never stored or transmitted.
+Camera frames are analysed in memory on your PC and immediately discarded. Nothing is recorded, saved or sent anywhere,
+and Dorso for Windows makes no network connections. The webcam light stays on while Dorso is watching, which is expected.
 
-## License
+## How it differs from the Mac app
 
-MIT License - see [LICENSE](LICENSE) for details.
+| | Mac (original) | Windows (this port) |
+| --- | --- | --- |
+| Tracking | Camera (body pose) or AirPods | Camera (face position and size) |
+| Warnings | Blur, glow, border, solid | Blur, glow, solid |
+| Controls | Menu bar and settings window | Tray menu, taskbar status window, settings file |
+| Analytics, desk profiles | Yes | Not yet |
 
-## Project Structure
+AirPods tracking isn't possible on Windows because there's no way for apps to read AirPods head movement.
 
+## Status
+
+This is an early **pre-release**. It builds and passes its tests on every change, but it's new, so expect rough edges.
+If something doesn't work (the blur, your particular webcam, multi-monitor or high-DPI setups),
+please [open an issue](https://github.com/TonyAttalla/dorso-windows/issues) and attach `%APPDATA%\Dorso\dorso.log`.
+
+## Building from source
+
+The Windows app lives in [`windows/`](windows/) and is written in Rust.
+
+```powershell
+# Install Rust from https://rustup.rs, then:
+cd windows
+cargo build --release   # -> windows\target\release\dorso.exe
+cargo test
 ```
-dorso/
-├── Sources/
-│   ├── main.swift                  # App entry point
-│   ├── AppDelegate.swift           # Main app coordinator and state machine
-│   ├── PostureDetector.swift       # Protocol for posture detection methods
-│   ├── CameraPostureDetector.swift # Camera-based detection (Vision framework)
-│   ├── AirPodsPostureDetector.swift # AirPods motion-based detection
-│   ├── Models.swift                # Shared types (settings keys, profile data, app state)
-│   ├── Persistence.swift           # Settings and profile storage
-│   ├── DisplayManager.swift        # Display detection and configuration
-│   ├── MenuBar.swift               # Menu bar setup and management
-│   ├── SettingsWindow.swift        # SwiftUI settings window
-│   ├── OnboardingWindow.swift      # Tracking method selection UI
-│   ├── CalibrationWindow.swift     # Calibration UI
-│   └── BlurOverlay.swift           # Screen blur overlay management
-├── build.sh                        # Build script
-├── release.sh                      # Release automation
-└── AppIcon.icns                    # App icon
-```
 
-## Contributing
+See [windows/README.md](windows/README.md) for how it works and the code layout. Every push also builds `dorso.exe`
+on GitHub Actions (**Actions → windows → latest run → Artifacts**).
 
-Contributions are welcome! Please feel free to submit issues and pull requests.
+The rest of this repository (`Sources/`, `Tests/`, `build.sh` and so on) is the original macOS app, kept as-is so this
+fork can stay in sync with upstream.
 
-## Acknowledgments
+## Credits and license
 
-- Built with Apple's Vision framework for body pose detection
-- Uses private CoreGraphics API for blur, with NSVisualEffectView fallback
-- Inspired by the need for better posture during long coding sessions
+Dorso was created by [tldev](https://github.com/tldev) and
+[its contributors](https://github.com/tldev/dorso#contributors). This port reuses its posture-detection approach and
+thresholds. Huge thanks to them for building it and releasing it under the MIT License.
 
-## Linux version
+Dorso for Windows is also MIT licensed. See [LICENSE](LICENSE).
 
-Want this on Linux? See [postured](https://github.com/vadi2/postured) or [dorso-linux](https://github.com/Gheop/dorso-linux).
-
-### Contributors
-
-- [@kimik-hyum](https://github.com/kimik-hyum) - AirPods motion tracking, forward-head posture detection
-- [@wklm](https://github.com/wklm) - Compatibility mode implementation
-- [@cam-br0wn](https://github.com/cam-br0wn) - Dock/App Switcher visibility toggle
-- [@einsteinx2](https://github.com/einsteinx2) - SwiftPM/Xcode support
-- [@ssisk](https://github.com/ssisk) - Screen lock pause feature suggestion
-- [@gcanyon](https://github.com/gcanyon) - Warning onset delay feature suggestion
-- [@javabudd](https://github.com/javabudd) - Analytics dashboard
-- [@danielroek](https://github.com/danielroek) - "None" warning style option
-- [@claaslange](https://github.com/claaslange) - Camera compatibility issue with professional cameras
-- [@lucapericlp](https://github.com/lucapericlp) - Settings profiles feature
-- [@DengNaichen](https://github.com/DengNaichen) - Sleep/wake camera detection fix
-- [@Shadow1363](https://github.com/Shadow1363) - Auto-update feature suggestion
-- [@Shadow1363](https://github.com/Shadow1363) - Camera-active-while-disabled bug report and reproduction details
-- [@bradystroud](https://github.com/bradystroud) - Automatic source switching feature suggestion
-- [@emmanuelprecieuxargent](https://github.com/emmanuelprecieuxargent) - Improved French and Spanish translations
-- [@shencangsheng](https://github.com/shencangsheng) - AirPods 4 compatibility detection report
-- [@zhouyeyu](https://github.com/zhouyeyu) - Initial fix for warning overlays and calibration over fullscreen apps
-- [@mattwaler](https://github.com/mattwaler) - Full screen effects toggle
-- [@wensiet](https://github.com/wensiet) - Cmd+Tab visibility bug report and initial fix
-- [@MitchTalmadge](https://github.com/MitchTalmadge) - Pause on battery feature suggestion
-- [@ArnaudDerosin](https://github.com/ArnaudDerosin) - Fix for calibration starting before the camera is ready
-- [@LucaL1fe](https://github.com/LucaL1fe) - Desks and timed pause feature suggestions
-- [@aliafshany](https://github.com/aliafshany) - Persian translation and right-to-left keycap hints
+Looking for another platform? **macOS:** [Dorso](https://github.com/tldev/dorso) ·
+**Linux:** [postured](https://github.com/vadi2/postured) or [dorso-linux](https://github.com/Gheop/dorso-linux).

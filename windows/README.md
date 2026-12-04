@@ -95,12 +95,12 @@ To regenerate the app icon after changing `src/art.rs`: `cargo test -- --ignored
 
 ## Status
 
-This is a first version. The posture engine, settings and pixel code are unit-tested, and the whole app compiles for
-Windows. It hasn't yet been run against real camera hardware. Things to check on first run:
+Early pre-release. The posture engine, settings and pixel code are unit-tested, and every push is built and tested on
+GitHub's Windows runners. Areas most worth reporting problems with:
 
-- the blur appears and isn't "frozen" (capture exclusion working)
-- the camera starts alongside other apps, and with your particular webcam
-- calibration and tray menu behaviour on multi-monitor and high-DPI setups
+- the blur appearing "frozen" or dark instead of blurring what's beneath it
+- particular webcams, or the camera failing to start alongside other apps
+- calibration and overlays on multi-monitor or high-DPI setups
 
 ## License
 
