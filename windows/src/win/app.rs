@@ -15,7 +15,7 @@ use super::{log, pcwstr, wide};
 use crate::art::Glyph;
 use crate::config::{
     nearest_preset, parse_hotkey, Config, DetectionMode, WarningStyle, DEAD_ZONE_PRESETS, INTENSITY_PRESETS,
-    WARNING_DELAY_PRESETS,
+    PAUSE_PRESETS, WARNING_DELAY_PRESETS,
 };
 use crate::engine::{
     create_calibration, median, AwayTracker, Evaluator, Monitor, MonitorConfig, Ramp, Sample,
@@ -65,6 +65,8 @@ const ID_DEADZONE: u32 = 240;
 const ID_MODE: u32 = 260;
 const ID_DELAY: u32 = 280;
 const ID_CAMERA: u32 = 300; // up to 64 cameras
+const ID_PAUSE: u32 = 500;
+const ID_RESUME: u32 = 510;
 
 thread_local! {
     static APP: RefCell<Option<App>> = const { RefCell::new(None) };
@@ -84,6 +86,7 @@ fn with_app<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 enum Status {
     Off,
     Paused(&'static str),
+    PausedUntil(String),
     NeedsCalibration,
     Calibrating,
     CameraProblem(String),
@@ -98,6 +101,7 @@ impl Status {
         match self {
             Status::Off => "Off".into(),
             Status::Paused(why) => format!("Paused ({why})"),
+            Status::PausedUntil(time) => format!("Paused until {time}"),
             Status::NeedsCalibration => "Needs calibration".into(),
             Status::Calibrating => "Calibrating".into(),
             Status::CameraProblem(_) => "Camera unavailable".into(),
@@ -151,6 +155,8 @@ struct App {
     anim_running: bool,
     preview: bool,
 
+    /// Timed pause: when it ends, and that time formatted for display.
+    pause_until: Option<(SystemTime, String)>,
     locked: bool,
     suspended: bool,
     on_battery: bool,
@@ -305,6 +311,7 @@ impl App {
             tint: Ramp::default(),
             anim_running: false,
             preview: false,
+            pause_until: None,
             locked: false,
             suspended: false,
             on_battery: false,
@@ -434,12 +441,16 @@ impl App {
         if self.calib.is_some() {
             return !self.locked && !self.suspended;
         }
-        self.cfg.enabled && self.pause_reason().is_none() && self.cfg.calibration.is_some()
+        self.cfg.enabled
+            && self.pause_until.is_none()
+            && self.pause_reason().is_none()
+            && self.cfg.calibration.is_some()
     }
 
     fn monitoring_active(&self) -> bool {
         self.calib.is_none()
             && self.cfg.enabled
+            && self.pause_until.is_none()
             && self.pause_reason().is_none()
             && self.cfg.calibration.is_some()
             && self.camera_live.is_some()
@@ -451,6 +462,9 @@ impl App {
         }
         if !self.cfg.enabled {
             return Status::Off;
+        }
+        if let Some((_, time)) = &self.pause_until {
+            return Status::PausedUntil(time.clone());
         }
         if let Some(r) = self.pause_reason() {
             return Status::Paused(r);
@@ -496,6 +510,11 @@ impl App {
 
     /// Re-evaluates everything after any change.
     fn refresh(&mut self) {
+        // A timed pause ends at its deadline, or when Dorso is turned off or recalibrated.
+        let pause_over = self.pause_until.as_ref().map(|(t, _)| SystemTime::now() >= *t).unwrap_or(false);
+        if pause_over || !self.cfg.enabled || self.calib.is_some() {
+            self.pause_until = None;
+        }
         if self.wants_camera() {
             let want_id = self.cfg.camera_id.clone();
             let restart = self.tracker.as_ref().map(|t| t.camera_id != want_id).unwrap_or(false);
@@ -539,7 +558,14 @@ impl App {
         let tip = format!("Dorso: {}", status.label());
         self.tray.set(status.glyph(), &tip);
         let detail = self.status_detail(&status);
-        self.status_win.update(status.glyph(), &status.label(), &detail, self.cfg.enabled);
+        let toggle = if self.pause_until.is_some() {
+            "Resume now"
+        } else if self.cfg.enabled {
+            "Turn off"
+        } else {
+            "Turn on"
+        };
+        self.status_win.update(status.glyph(), &status.label(), &detail, toggle);
     }
 
     fn status_detail(&self, status: &Status) -> String {
@@ -550,6 +576,7 @@ impl App {
             Status::Away => format!("No one in front of {camera}."),
             Status::Off => "Turned off. Turn it on to start watching your posture.".into(),
             Status::Paused(why) => format!("Paused: {why}. Resumes automatically."),
+            Status::PausedUntil(time) => format!("Back on at {time}. Choose Resume now to start sooner."),
             Status::NeedsCalibration => "Calibrate so Dorso knows how you sit.".into(),
             Status::Calibrating => "Follow the instructions on screen.".into(),
             Status::CameraProblem(e) => e.clone(),
@@ -826,6 +853,22 @@ impl App {
         }
     }
 
+    fn pause_for(&mut self, secs: u64) {
+        if !self.cfg.enabled || self.calib.is_some() {
+            return;
+        }
+        let until = SystemTime::now() + Duration::from_secs(secs);
+        self.pause_until = Some((until, system::local_time_after(secs)));
+        self.preview = false;
+        self.refresh();
+    }
+
+    fn resume(&mut self) {
+        if self.pause_until.take().is_some() {
+            self.refresh();
+        }
+    }
+
     fn toggle_enabled(&mut self) {
         self.cfg.enabled = !self.cfg.enabled;
         self.save_config();
@@ -849,6 +892,19 @@ impl App {
             add(menu, ID_STATUS, &header, false, false);
             AppendMenuW(menu, MF_SEPARATOR, 0, None).ok();
             add(menu, ID_ENABLED, "Enabled", self.cfg.enabled, true);
+            let pause = CreatePopupMenu().unwrap_or_default();
+            for (i, (name, _)) in PAUSE_PRESETS.iter().enumerate() {
+                add(pause, ID_PAUSE + i as u32, name, false, true);
+            }
+            submenu(menu, pause, "Pause for");
+            let can_pause = self.cfg.enabled && self.cfg.calibration.is_some() && self.calib.is_none();
+            if !can_pause {
+                let last = GetMenuItemCount(menu) as u32 - 1;
+                let _ = EnableMenuItem(menu, last, MF_BYPOSITION | MF_GRAYED);
+            }
+            if self.pause_until.is_some() {
+                add(menu, ID_RESUME, "Resume now", false, true);
+            }
             add(menu, ID_RECALIBRATE, "Recalibrate...", false, true);
             AppendMenuW(menu, MF_SEPARATOR, 0, None).ok();
 
@@ -941,6 +997,10 @@ impl App {
         match id {
             ID_ENABLED => return self.toggle_enabled(),
             ID_RECALIBRATE => return self.start_calibration(),
+            ID_RESUME => return self.resume(),
+            x if (ID_PAUSE..ID_PAUSE + PAUSE_PRESETS.len() as u32).contains(&x) => {
+                return self.pause_for(PAUSE_PRESETS[(x - ID_PAUSE) as usize].1);
+            }
             ID_PREVIEW => {
                 self.preview = true;
                 unsafe {
@@ -1158,7 +1218,13 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             let id = (wp.0 & 0xFFFF) as u32;
             match id {
                 BTN_TOGGLE => {
-                    with_app(|a| a.toggle_enabled());
+                    with_app(|a| {
+                        if a.pause_until.is_some() {
+                            a.resume();
+                        } else {
+                            a.toggle_enabled();
+                        }
+                    });
                 }
                 BTN_CALIBRATE => {
                     with_app(|a| a.start_calibration());

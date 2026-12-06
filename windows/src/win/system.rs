@@ -8,11 +8,15 @@ use windows::Win32::Devices::Display::{
     DISPLAYCONFIG_OUTPUT_TECHNOLOGY_UDI_EMBEDDED, DISPLAYCONFIG_PATH_INFO, QDC_ONLY_ACTIVE_PATHS,
 };
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, ERROR_SUCCESS, HANDLE};
+use windows::Win32::Foundation::{FILETIME, SYSTEMTIME};
+use windows::Win32::Globalization::{GetTimeFormatEx, TIME_NOSECONDS};
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 use windows::Win32::System::Registry::{
     RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ,
 };
+use windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime;
 use windows::Win32::System::Threading::CreateMutexW;
+use windows::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTime};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
@@ -78,6 +82,28 @@ pub fn set_autostart(on: bool) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// The local clock time `secs` from now, formatted the user's way (e.g. "3:45 PM").
+pub fn local_time_after(secs: u64) -> String {
+    unsafe {
+        let now = GetSystemTimeAsFileTime();
+        let t = ((now.dwHighDateTime as u64) << 32 | now.dwLowDateTime as u64) + secs * 10_000_000;
+        let ft = FILETIME { dwLowDateTime: t as u32, dwHighDateTime: (t >> 32) as u32 };
+        let mut utc = SYSTEMTIME::default();
+        let mut local = SYSTEMTIME::default();
+        if FileTimeToSystemTime(&ft, &mut utc).is_err()
+            || SystemTimeToTzSpecificLocalTime(None, &utc, &mut local).is_err()
+        {
+            return format!("{} minutes from now", secs / 60);
+        }
+        let mut buf = [0u16; 64];
+        let n = GetTimeFormatEx(None, TIME_NOSECONDS, Some(&local), None, Some(&mut buf));
+        if n <= 1 {
+            return format!("{:02}:{:02}", local.wHour, local.wMinute);
+        }
+        String::from_utf16_lossy(&buf[..(n as usize - 1)])
+    }
 }
 
 pub fn on_battery() -> bool {

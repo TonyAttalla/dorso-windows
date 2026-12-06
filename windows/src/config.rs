@@ -12,6 +12,10 @@ pub const INTENSITY_PRESETS: [(&str, f64); 5] =
 pub const DEAD_ZONE_PRESETS: [(&str, f64); 5] =
     [("Strict", 0.0), ("Tight", 0.08), ("Medium", 0.15), ("Relaxed", 0.25), ("Loose", 0.40)];
 
+/// "Pause for" choices, matching the Mac app's menu.
+pub const PAUSE_PRESETS: [(&str, u64); 4] =
+    [("5 minutes", 5 * 60), ("10 minutes", 10 * 60), ("30 minutes", 30 * 60), ("1 hour", 60 * 60)];
+
 pub const WARNING_DELAY_PRESETS: [(&str, f64); 5] = [
     ("Immediately", 0.0),
     ("After 2 seconds", 2.0),
