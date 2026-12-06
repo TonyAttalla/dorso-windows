@@ -41,7 +41,7 @@ pub struct StatusWindow {
     scale: f32,
     icons: HashMap<(Glyph, i32), HICON>,
     fonts: [HFONT; 3], // title, body, ui
-    shown: Option<(Glyph, String, String, bool)>,
+    shown: Option<(Glyph, String, String, String)>,
 }
 
 unsafe fn font(px: i32, bold: bool) -> HFONT {
@@ -134,8 +134,9 @@ impl StatusWindow {
     }
 
     /// Updates title, taskbar icon, button label and text if anything changed.
-    pub fn update(&mut self, glyph: Glyph, title: &str, detail: &str, enabled: bool) {
-        let next = (glyph, title.to_string(), detail.to_string(), enabled);
+    /// `toggle_label` is the first button's text ("Turn off", "Turn on", "Resume now").
+    pub fn update(&mut self, glyph: Glyph, title: &str, detail: &str, toggle_label: &str) {
+        let next = (glyph, title.to_string(), detail.to_string(), toggle_label.to_string());
         if self.shown.as_ref() == Some(&next) {
             return;
         }
@@ -144,7 +145,7 @@ impl StatusWindow {
         unsafe {
             let caption = wide(&format!("Dorso: {title}"));
             let _ = SetWindowTextW(self.hwnd, windows::core::PCWSTR(caption.as_ptr()));
-            let label = wide(if enabled { "Turn off" } else { "Turn on" });
+            let label = wide(toggle_label);
             let _ = SetWindowTextW(self.toggle, windows::core::PCWSTR(label.as_ptr()));
             if glyph_changed {
                 let small = self.icon(glyph, (16.0 * self.scale).round() as i32);

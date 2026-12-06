@@ -24,6 +24,7 @@ gradually blurs your display until you sit back up. Sit well and the blur clears
 - **Adjustable:** intensity, dead zone (how much movement is allowed), warning delay and detection speed.
 - **Blur when away** (optional) for when you step away from your desk.
 - **Pauses itself** when your PC is locked or asleep, and optionally on battery or when only your laptop screen is in use.
+- **Pause for** 5, 10 or 30 minutes or an hour (for a call, a snack, a stretch), and it turns itself back on.
 - **Start with Windows**, and a **Ctrl+Alt+P** hotkey to turn it on or off.
 - **Private:** runs entirely on your PC with no network access at all.
 
@@ -43,13 +44,14 @@ gradually blurs your display until you sit back up. Sit well and the blur clears
 the ring in each corner of each screen, pressing **Space** (or clicking) at each one. You can recalibrate any time.
 
 **The taskbar button** shows that Dorso is running, and its icon shows your posture:
-green is good, orange is slouching, grey is away, paused or off. Click it to open a status window with **Turn off**,
+green is good, orange is slouching, grey is away, paused or off. Click it to open a status window with **Turn off** (or **Resume now** during a pause),
 **Recalibrate** and **Settings** buttons. Closing that window keeps Dorso running. To quit, use **Settings → Quit**.
 
 **The tray icon** (click `^` near the clock if it's hidden) opens the same settings menu:
 
 | Setting | What it does |
 | --- | --- |
+| Pause for | Pause for 5, 10 or 30 minutes or 1 hour; **Resume now** ends it early |
 | Warning style | Blur, Glow, Solid colour or None |
 | Intensity | Gentle → Aggressive: how quickly the warning builds once you slouch |
 | Dead zone | Strict → Loose: how far you can move before anything happens |

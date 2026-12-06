@@ -27,6 +27,7 @@ Click the tray icon for the menu:
 | Item | What it does |
 | --- | --- |
 | Enabled | Master on/off (also **Ctrl+Alt+P** by default) |
+| Pause for | Pause for 5, 10 or 30 minutes or 1 hour, then resume automatically. **Resume now** ends it early |
 | Recalibrate… | Re-run the corner calibration |
 | Warning style | Blur (default), Glow (coloured edge glow), Solid colour, or None |
 | Intensity | Gentle → Aggressive: how fast the warning ramps up past the dead zone |
